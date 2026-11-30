@@ -41,8 +41,9 @@ patch, or no GUI release at all.
 5. Run `pnpm test`, `pnpm typecheck`, and `pnpm build`.
 6. Commit the verified change, push `main`, and create an annotated tag for
    each affected track: `gui-vX.Y.Z`, `cli-vX.Y.Z`, and/or `zominai-vX.Y.Z`.
-7. Restart the Zo Drive service for a GUI/API deployment. A CLI-only release
-   still needs its tag pushed but does not require a service restart.
+7. Restart the Zo Drive service for a GUI/API deployment. The managed service
+   starts the compiled Node API directly. Run `pnpm build` before restarting.
+   A CLI-only release still needs its tag pushed but does not require a service restart.
 
 Do not create a GUI or CLI version for internal refactors, tests, CI changes,
 or repository-only documentation unless the change is published in that

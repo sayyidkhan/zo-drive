@@ -5,6 +5,12 @@ history remains available in Git.
 
 ## Unreleased
 
+## v1.46.2 - 2026-11-30
+
+### Security
+
+- Blocked Zo Functions in Demo Mode, including public invocation and scheduled runs of functions previously saved by demo accounts.
+
 ## v1.46.1 - 2026-11-27
 
 ### Fixed

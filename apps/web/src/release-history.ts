@@ -4,11 +4,12 @@ export type ProductRelease = {
   changes: string[];
 };
 
-export const GUI_VERSION = "1.46.1";
+export const GUI_VERSION = "1.46.2";
 export const CLI_VERSION = "1.3.0";
 export const ZOMINAI_VERSION = "1.11.0";
 
 export const GUI_CHANGELOG: ProductRelease[] = [
+  { version: "v1.46.2", date: "2026-11-30", changes: ["Disabled Zo Functions in Demo Mode."] },
   { version: "v1.46.1", date: "2026-11-27", changes: ["Warm ZominAI again when reopening chat after the local model has gone idle."] },
   {
     version: "v1.46.0",

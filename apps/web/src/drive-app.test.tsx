@@ -162,7 +162,7 @@ describe("DriveApp", () => {
       expect(screen.getByRole("heading", { name: "Automate with Zo Functions" })).toBeInTheDocument();
       expect(screen.getByRole("heading", { name: "Ask about your Drive without granting write access" })).toBeInTheDocument();
       expect(screen.getByRole("heading", { name: "Connect Codex, Claude, or Cursor without installing the CLI" })).toBeInTheDocument();
-      expect(screen.getByRole("heading", { name: "GUI version 1.46.1" })).toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: "GUI version 1.46.2" })).toBeInTheDocument();
       expect(screen.getByText("Product")).toBeInTheDocument();
       expect(screen.getByRole("navigation", { name: "Choose documentation product" })).toBeInTheDocument();
       expect(screen.getByRole("navigation", { name: "Documentation sections" })).toHaveTextContent("Zo Originals");
@@ -172,7 +172,7 @@ describe("DriveApp", () => {
         expect(modeSwitch).toHaveTextContent("CLI");
       }
       expect(screen.getByRole("link", { name: "Landing page" })).toHaveAttribute("href", "/");
-      expect(screen.getByRole("link", { name: "GUI releases version 1.46.1" })).toHaveAttribute("href", expect.stringContaining("?releases=1&mode=gui"));
+      expect(screen.getByRole("link", { name: "GUI releases version 1.46.2" })).toHaveAttribute("href", expect.stringContaining("?releases=1&mode=gui"));
       expect(screen.queryByRole("heading", { name: "GUI changelog" })).not.toBeInTheDocument();
       expect(screen.getAllByRole("link", { name: "GUI" })[0]).toHaveAttribute("aria-current", "page");
 
@@ -210,7 +210,7 @@ describe("DriveApp", () => {
       render(<DriveApp />);
 
       expect(screen.getByRole("heading", { name: "GUI changelog" })).toBeInTheDocument();
-      expect(screen.getByText("Latest: v1.46.1")).toBeInTheDocument();
+      expect(screen.getByText("Latest: v1.46.2")).toBeInTheDocument();
       expect(screen.getByRole("link", { name: "Documentation" })).toHaveAttribute("href", expect.stringContaining("?docs=1&mode=gui"));
 
       cleanup();
@@ -399,6 +399,9 @@ describe("DriveApp", () => {
     render(<DriveApp client={client} authClient={authClient} />);
     expect(await screen.findByRole("heading", { name: "Database credentials is not available in Demo Mode" })).toBeInTheDocument();
     expect(listDatabaseApiKeys).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Zo Functions" }));
+    expect(await screen.findByText("Zo Functions are unavailable in Demo Mode.")).toBeInTheDocument();
   });
 
   it("renders documentation without checking the visitor's sign-in session", () => {

@@ -105,6 +105,7 @@ surface and use JSON except for object upload/download.
 - `GET|PUT /settings/demo-mode` — super-admin browser-session control for an
   isolated, writable 1 GB demo sandbox. Production data and quota are not
   changed. Public demo sign-in is available only while this mode is enabled.
+  Zo Functions are unavailable to demo accounts.
 - `POST /settings/demo-mode/reset` — explicitly remove only demo-owned files,
   Trash, databases, functions, shares, and keys, then restore synthetic seed
   data. Reset is never automatic.

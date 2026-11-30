@@ -17,7 +17,7 @@ authentication, or workflow change.
 - Hono REST API for upload, list, download/preview, delete, search, and owner-complete storage usage across files, Trash, databases, functions, and Zo Originals data
 - Persistent runtimes for SQLite, DuckDB, libSQL, PGlite, LanceDB, LevelDB, Redis, and Kuzu, with versioned installation, updates, private database creation, and per-database read/write credentials for external backends
 - SQLite table browsing and validated `.sqlite` import/export with owner-configurable limits; every installed engine also has a native in-Drive request workspace and scoped HTTPS connection
-- Zo Functions: owner-scoped JavaScript and Python handlers with private or public invocation, UTC cron schedules, and run history
+- Zo Functions: owner-scoped JavaScript and Python handlers with private or public invocation, UTC cron schedules, and run history. Zo Functions are unavailable in Demo Mode.
 - Owner-account authentication: signed HttpOnly sessions and one-time registration
 - Account controls for username, password, sign-out, and permanent account/data deletion
 - Traversal-safe, user-scoped filesystem data root

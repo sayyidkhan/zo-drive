@@ -94,7 +94,7 @@ type CreateAppOptions = {
   };
 };
 
-export function createApp({ storage, resolveUserId, allowedOrigin, auth, apiKeys, invalidApiKeyRateLimiter = new InvalidApiKeyRateLimiter(), sharing, forms, databases = new LocalDatabaseStore(storage.root), databaseApiKeys = new LocalDatabaseApiKeyStore({ root: storage.root }), functions = new LocalFunctionStore(storage.root), clusters = new LocalClusterStore({ root: storage.root }), clusterCache = new LocalClusterCache({ root: storage.root, maxBytes: 1024 * 1024 * 1024 }), audit = new LocalAuditStore({ root: storage.root }), maxDatabaseImportBytes = Number.MAX_SAFE_INTEGER, trustProxy = false, zominAi }: CreateAppOptions) {
+export function createApp({ storage, resolveUserId, allowedOrigin, auth, apiKeys, invalidApiKeyRateLimiter = new InvalidApiKeyRateLimiter(), sharing, forms, databases = new LocalDatabaseStore(storage.root), databaseApiKeys = new LocalDatabaseApiKeyStore({ root: storage.root }), functions = new LocalFunctionStore(storage.root, auth?.store), clusters = new LocalClusterStore({ root: storage.root }), clusterCache = new LocalClusterCache({ root: storage.root, maxBytes: 1024 * 1024 * 1024 }), audit = new LocalAuditStore({ root: storage.root }), maxDatabaseImportBytes = Number.MAX_SAFE_INTEGER, trustProxy = false, zominAi }: CreateAppOptions) {
   const app = new Hono();
   const recordAudit = async (event: Parameters<LocalAuditStore["record"]>[0]) => {
     try {
@@ -1251,7 +1251,16 @@ export function createApp({ storage, resolveUserId, allowedOrigin, auth, apiKeys
     const found = await functions.findPublic(id);
     if (!found) return context.json({ error: { code: "NOT_FOUND", message: "Public function not found" } }, 404);
     const run = await functions.run({ ownerUserId: found.ownerUserId, id, input: parsed.data.input, trigger: "public" });
+    if (!run) return context.json({ error: { code: "NOT_FOUND", message: "Public function not found" } }, 404);
     return context.json(run);
+  });
+
+  app.use("/functions/*", async (context, next) => {
+    const userId = await resolveAuthenticatedUser(context.req.raw);
+    if (userId && await auth?.store.isDemoAccount(userId)) {
+      return context.json({ error: { code: "DEMO_FUNCTIONS_UNAVAILABLE", message: "Zo Functions are unavailable in Demo Mode" } }, 403);
+    }
+    await next();
   });
 
   app.get("/functions", async (context) => {

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { spawn } from "node:child_process";
+import type { LocalAuthStore } from "../auth/local-auth-store.js";
 
 export type FunctionRuntime = "javascript" | "python";
 export type FunctionVisibility = "private" | "public";
@@ -39,7 +40,7 @@ const MAX_OUTPUT_BYTES = 256 * 1024;
 const RUN_TIMEOUT_MS = 5_000;
 
 export class LocalFunctionStore {
-  constructor(private readonly root: string) {}
+  constructor(private readonly root: string, private readonly authStore?: Pick<LocalAuthStore, "findById">) {}
 
   async list(ownerUserId: string): Promise<DriveFunction[]> {
     return (await this.read(ownerUserId)).functions.sort((left, right) => right.updatedAt.localeCompare(left.updatedAt));
@@ -93,6 +94,10 @@ export class LocalFunctionStore {
     const stored = await this.read(ownerUserId);
     const fn = stored.functions.find((candidate) => candidate.id === id);
     if (!fn) return null;
+    if (this.authStore) {
+      const owner = await this.authStore.findById(ownerUserId);
+      if (!owner || owner.isDemo) return null;
+    }
     const run = await executeFunction(fn, input, trigger);
     stored.runs = [run, ...stored.runs].slice(0, MAX_RUNS);
     fn.lastRunAt = run.finishedAt;

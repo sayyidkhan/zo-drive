@@ -11,6 +11,7 @@ import { SessionService } from "./auth/session.js";
 import { LocalShareStore } from "./sharing/local-share-store.js";
 import { LocalFormStore } from "./forms/local-form-store.js";
 import { LocalDatabaseStore } from "./databases/local-database-store.js";
+import { LocalFunctionStore } from "./functions/local-function-store.js";
 import { LocalDriveStorage } from "./storage/local-drive-storage.js";
 
 describe("Zo Drive API", () => {
@@ -935,6 +936,27 @@ describe("Zo Drive API", () => {
     const demoLogin = await app.request("http://localhost/auth/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ username: "demo", password: "public-demo" }) });
     await expect(demoLogin.clone().json()).resolves.toMatchObject({ user: { access: "write", isDemo: true } });
     const demoCookie = demoLogin.headers.get("set-cookie")!;
+    const legacyFunctions = new LocalFunctionStore(root);
+    const legacyDemoFunction = await legacyFunctions.create({ ownerUserId: "demo", name: "Legacy demo function", source: "export default () => ({ ok: true });", runtime: "javascript", visibility: "public", cron: "* * * * *", enabled: true });
+    const functionPath = `http://localhost/functions/${legacyDemoFunction.id}`;
+    for (const [method, url] of [
+      ["GET", "http://localhost/functions"],
+      ["POST", "http://localhost/functions"],
+      ["PATCH", functionPath],
+      ["DELETE", functionPath],
+      ["GET", `${functionPath}/runs`],
+      ["POST", `${functionPath}/run`]
+    ] as const) {
+      const response = await app.request(url, { method, headers: { cookie: demoCookie } });
+      expect(response.status).toBe(403);
+      await expect(response.json()).resolves.toMatchObject({ error: { code: "DEMO_FUNCTIONS_UNAVAILABLE" } });
+    }
+    const invocation = await app.request(`http://localhost/public/functions/${legacyDemoFunction.id}/invoke`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ input: null }) });
+    expect(invocation.status).toBe(404);
+    const securedFunctions = new LocalFunctionStore(root, new LocalAuthStore({ root }));
+    await securedFunctions.runDue();
+    expect(await legacyFunctions.listRuns({ ownerUserId: "demo", functionId: legacyDemoFunction.id })).toEqual([]);
+    expect((await app.request("http://localhost/functions", { headers: { cookie: ownerCookie } })).status).toBe(200);
     await expect((await app.request("http://localhost/objects", { headers: { cookie: demoCookie } })).json()).resolves.not.toMatchObject({ objects: [expect.objectContaining({ key: "owner-file.txt" })] });
     expect((await app.request("http://localhost/objects", { method: "POST", headers: { "content-type": "text/plain", cookie: demoCookie, "x-zo-drive-file-name": "demo-write.txt" }, body: "allowed" })).status).toBe(201);
     expect((await app.request("http://localhost/api-keys", { headers: { cookie: demoCookie } })).status).toBe(403);
