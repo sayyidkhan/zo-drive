@@ -26,6 +26,10 @@ export default defineConfig(({ command }) => {
     },
     test: {
       environment: "jsdom",
+      poolOptions: {
+        forks: { execArgv: ["--no-experimental-webstorage"] },
+        threads: { execArgv: ["--no-experimental-webstorage"] }
+      },
       setupFiles: ["./src/test-setup.ts"]
     }
   };
